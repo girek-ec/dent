@@ -1,0 +1,12 @@
+{% extends 'base.html' %}
+{% block title %}Paciente{% endblock %}
+{% block content %}
+<div class="container" style="max-width:720px">
+  <h3 class="mb-3">{{ obj|default_if_none:"Nuevo paciente" }}</h3>
+  <form method="post" enctype="multipart/form-data">{% csrf_token %}
+    {{ form.as_p }}
+    <button class="btn btn-primary">Guardar</button>
+    <a href="{% url 'panel:pacientes_lista' %}" class="btn btn-link">Volver</a>
+  </form>
+</div>
+{% endblock %}

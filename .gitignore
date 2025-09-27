@@ -1,0 +1,26 @@
+# Python / Django
+__pycache__/
+*.py[cod]
+*.egg-info/
+.env
+.venv/
+venv/
+db.sqlite3
+media/
+staticfiles/
+*.sqlite3
+
+# collectstatic (si lo usas)
+static_root/
+static-collected/
+
+# IDE / OS
+.idea/
+.vscode/
+.DS_Store
+Thumbs.db
+
+# Tests/cache
+.coverage
+htmlcov/
+.pytest_cache/

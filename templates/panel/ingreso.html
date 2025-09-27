@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+{% block title %}Ingreso | dent{% endblock %}
+
+{% block hero %}
+<section class="pt-50px pb-30px bg-extra-light-gray">
+  <div class="container">
+    <h1 class="mb-10px">Ingreso</h1>
+    <p class="mb-0">Elige una opción para continuar.</p>
+  </div>
+</section>
+{% endblock %}
+
+{% block content %}
+<div class="row g-4">
+  <div class="col-md-6">
+    <div class="card h-100 shadow-sm">
+      <div class="card-body">
+        <h5 class="card-title">Reservar cita</h5>
+        <p class="card-text">Agenda tu cita de manera rápida y sencilla.</p>
+        <a href="{% url 'citas:nueva' %}" class="btn btn-primary">Reservar ahora</a>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-md-6">
+    <div class="card h-100 shadow-sm">
+      <div class="card-body">
+        <h5 class="card-title">Ingresar al Panel</h5>
+        <p class="card-text">Solo para personal autorizado.</p>
+        <a href="{% url 'panel:login' %}" class="btn btn-outline-secondary">Ir al login</a>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

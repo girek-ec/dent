@@ -1,0 +1,15 @@
+{% extends 'base.html' %}
+{% block title %}Ingresar{% endblock %}
+{% block hero %}
+<section class="pt-50px pb-30px bg-extra-light-gray">
+  <div class="container"><h1 class="mb-0">Acceso al panel</h1></div>
+</section>
+{% endblock %}
+{% block content %}
+<div class="container" style="max-width:420px">
+  <form method="post" novalidate>{% csrf_token %}
+    {{ form.as_p }}
+    <button class="btn btn-primary w-100" type="submit">Ingresar</button>
+  </form>
+</div>
+{% endblock %}

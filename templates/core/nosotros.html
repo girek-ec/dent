@@ -1,0 +1,207 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}Nosotros — Clínica Odontológica{% endblock %}
+
+{% block content %}
+
+<!-- Héroe / título -->
+<section class="top-space-margin page-title-big-typography cover-background overflow-hidden position-relative p-0 border-radius-10px lg-no-border-radius"
+         style="background-image:url('https://placehold.co/1920x600?text=Centro+Odontol%C3%B3gico');">
+  <div class="container">
+    <div class="row small-screen">
+      <div class="col-lg-6 col-md-7 align-self-center py-5">
+        <h2 class="fw-500 text-dark-gray mb-2 d-block">
+          <span class="w-40px h-2px bg-base-color d-inline-block align-middle me-2"></span>
+          Centro dental moderno
+        </h2>
+        <h1 class="text-dark-gray fw-800 ls-minus-3px mb-3">Nosotros</h1>
+        <p class="lead mb-0 text-dark-gray opacity-7">
+          Odontología avanzada con un trato humano: implantología, ortodoncia, endodoncia y estética.
+        </p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Misión / Visión -->
+<section>
+  <div class="container">
+    <div class="row align-items-center justify-content-center">
+      <div class="col-lg-6 mb-4 mb-lg-0">
+        <img src="https://placehold.co/580x420?text=Tecnolog%C3%ADa+Dental" class="w-100 border-radius-6px" alt="Tecnología dental">
+      </div>
+      <div class="col-lg-6">
+        <span class="fs-18 fw-600 text-dark-gray mb-3 d-flex align-items-center">
+          <span class="text-center w-48px h-48px d-flex justify-content-center align-items-center rounded-circle bg-light-sea-green-transparent-light me-3">
+            <i class="bi bi-trophy text-base-color fs-20"></i>
+          </span>
+          Nuestra misión y visión
+        </span>
+
+        <div class="accordion accordion-style-05" id="about-accordion">
+          <div class="accordion-item bg-white active-accordion">
+            <h2 class="number alt-font mb-0 text-base-color fw-600 text-outline text-outline-color-base-color">01</h2>
+            <div class="accordion-header">
+              <a href="#" data-bs-toggle="collapse" data-bs-target="#mis" aria-expanded="true" data-bs-parent="#about-accordion">
+                <div class="accordion-title fs-18 position-relative pe-3 text-dark-gray fw-600 mb-0">Misión</div>
+              </a>
+            </div>
+            <div id="mis" class="accordion-collapse collapse show">
+              <div class="accordion-body">
+                Ofrecer diagnósticos precisos y tratamientos de calidad con tecnología de vanguardia y un trato cercano.
+              </div>
+            </div>
+          </div>
+
+          <div class="accordion-item bg-white mt-2">
+            <h2 class="number alt-font mb-0 text-base-color fw-600 text-outline text-outline-color-base-color">02</h2>
+            <div class="accordion-header">
+              <a href="#" data-bs-toggle="collapse" data-bs-target="#vis" aria-expanded="false" data-bs-parent="#about-accordion">
+                <div class="accordion-title fs-18 position-relative pe-3 text-dark-gray fw-600 mb-0">Visión</div>
+              </a>
+            </div>
+            <div id="vis" class="accordion-collapse collapse">
+              <div class="accordion-body">
+                Ser el centro odontológico de referencia por resultados clínicos, experiencia del paciente y ética profesional.
+              </div>
+            </div>
+          </div>
+
+          <div class="mt-4">
+            <a href="{% url 'citas:nueva' %}" class="btn btn-base-color btn-round-edge btn-box-shadow">
+              Reservar en línea
+            </a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Excelencia clínica / ventajas -->
+<section class="position-relative py-0">
+  <div class="bg-light-turquoise-blue border-radius-8px lg-no-border-radius pt-5 pb-5 overflow-hidden position-relative">
+    <div class="container">
+      <div class="row mb-4">
+        <div class="col text-center">
+          <h2 class="fw-800 text-dark-gray ls-minus-2px">Excelencia clínica</h2>
+          <p class="mb-0 opacity-7">Tratamientos modernos con especialistas certificados.</p>
+        </div>
+      </div>
+
+      <div class="row row-cols-1 row-cols-sm-2 row-cols-lg-4 g-4">
+        <!-- Tarjeta -->
+        <div class="col">
+          <div class="feature-box hover-box dark-hover bg-white box-shadow-quadruple-large border-radius-6px p-4 h-100">
+            <div class="feature-box-icon feature-box-icon-rounded rounded-circle bg-light-turquoise-blue d-flex align-items-center justify-content-center w-88px h-88px mb-3">
+              <i class="fa-solid fa-tooth fs-3 text-base-color"></i>
+            </div>
+            <h6 class="mb-1">Especialistas certificados</h6>
+            <p class="mb-0 opacity-7">Implantología, ortodoncia, endodoncia y estética dental.</p>
+          </div>
+        </div>
+        <!-- Tarjeta -->
+        <div class="col">
+          <div class="feature-box hover-box dark-hover bg-white box-shadow-quadruple-large border-radius-6px p-4 h-100">
+            <div class="feature-box-icon feature-box-icon-rounded rounded-circle bg-light-turquoise-blue d-flex align-items-center justify-content-center w-88px h-88px mb-3">
+              <i class="bi bi-cpu fs-3 text-base-color"></i>
+            </div>
+            <h6 class="mb-1">Tecnología digital</h6>
+            <p class="mb-0 opacity-7">Radiografía digital, escáner intraoral y cirugía guiada.</p>
+          </div>
+        </div>
+        <!-- Tarjeta -->
+        <div class="col">
+          <div class="feature-box hover-box dark-hover bg-white box-shadow-quadruple-large border-radius-6px p-4 h-100">
+            <div class="feature-box-icon feature-box-icon-rounded rounded-circle bg-light-turquoise-blue d-flex align-items-center justify-content-center w-88px h-88px mb-3">
+              <i class="bi bi-heart-pulse fs-3 text-base-color"></i>
+            </div>
+            <h6 class="mb-1">Urgencias dentales</h6>
+            <p class="mb-0 opacity-7">Atención el mismo día para dolor e infecciones.</p>
+          </div>
+        </div>
+        <!-- Tarjeta -->
+        <div class="col">
+          <div class="feature-box hover-box dark-hover bg-white box-shadow-quadruple-large border-radius-6px p-4 h-100">
+            <div class="feature-box-icon feature-box-icon-rounded rounded-circle bg-light-turquoise-blue d-flex align-items-center justify-content-center w-88px h-88px mb-3">
+              <i class="bi bi-emoji-smile fs-3 text-base-color"></i>
+            </div>
+            <h6 class="mb-1">Sedación consciente</h6>
+            <p class="mb-0 opacity-7">Tratamientos sin ansiedad y más confortables.</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="text-center mt-4">
+        <a href="{% url 'citas:calendario' %}" class="btn btn-outline-dark btn-round-edge">Ver calendario</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Reseñas (grid simple para evitar dependencias JS) -->
+<section class="pt-0">
+  <div class="container">
+    <div class="row mb-4">
+      <div class="col text-center">
+        <h2 class="fw-800 text-dark-gray ls-minus-2px">Lo que dicen nuestros pacientes</h2>
+      </div>
+    </div>
+
+    <div class="row g-4">
+      <div class="col-md-4">
+        <div class="bg-white border-radius-10px box-shadow-double-large p-4 h-100">
+          <div class="d-flex align-items-center mb-3">
+            <img class="rounded-circle me-3" src="https://placehold.co/80x80" alt="avatar">
+            <div>
+              <div class="text-golden-yellow">
+                <i class="bi bi-star-fill"></i><i class="bi bi-star-fill"></i>
+                <i class="bi bi-star-fill"></i><i class="bi bi-star-fill"></i>
+                <i class="bi bi-star-half"></i>
+              </div>
+              <strong>@Valeria</strong>
+            </div>
+          </div>
+          <p class="mb-0">Excelente atención. Mi implante quedó perfecto.</p>
+        </div>
+      </div>
+
+      <div class="col-md-4">
+        <div class="bg-white border-radius-10px box-shadow-double-large p-4 h-100">
+          <div class="d-flex align-items-center mb-3">
+            <img class="rounded-circle me-3" src="https://placehold.co/80x80" alt="avatar">
+            <div>
+              <div class="text-golden-yellow">
+                <i class="bi bi-star-fill"></i><i class="bi bi-star-fill"></i>
+                <i class="bi bi-star-fill"></i><i class="bi bi-star-fill"></i>
+                <i class="bi bi-star-fill"></i>
+              </div>
+              <strong>@Héctor</strong>
+            </div>
+          </div>
+          <p class="mb-0">Endodoncia sin dolor y rápida. Súper recomendado.</p>
+        </div>
+      </div>
+
+      <div class="col-md-4">
+        <div class="bg-white border-radius-10px box-shadow-double-large p-4 h-100">
+          <div class="d-flex align-items-center mb-3">
+            <img class="rounded-circle me-3" src="https://placehold.co/80x80" alt="avatar">
+            <div>
+              <div class="text-golden-yellow">
+                <i class="bi bi-star-fill"></i><i class="bi bi-star-fill"></i>
+                <i class="bi bi-star-fill"></i><i class="bi bi-star-fill"></i>
+                <i class="bi bi-star-fill"></i>
+              </div>
+              <strong>@Marina</strong>
+            </div>
+          </div>
+          <p class="mb-0">Mi ortodoncia invisible casi no se nota y los resultados son geniales.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+{% endblock content %}

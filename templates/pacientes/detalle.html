@@ -1,0 +1,12 @@
+{% extends 'base.html' %}
+{% block title %}Ficha del paciente{% endblock %}
+{% block content %}
+    <div class="card">
+        <h2>{{ paciente.apellidos }}, {{ paciente.nombres }}</h2>
+        <p><strong>Documento:</strong> {{ paciente.documento }}</p>
+        <p><strong>Teléfono:</strong> {{ paciente.telefono }} — <strong>Email:</strong> {{ paciente.email }}</p>
+        <p><strong>Alergias:</strong> {{ paciente.alergias|default:'—' }}</p>
+        <p><strong>Antecedentes:</strong> {{ paciente.antecedentes|default:'—' }}</p>
+        <a class="btn" href="{% url 'citas:nueva' %}?paciente={{ paciente.id }}">Agendar cita</a>
+    </div>
+{% endblock %}

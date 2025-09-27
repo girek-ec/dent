@@ -1,0 +1,42 @@
+{% extends 'base.html' %}
+{% block title %}Pacientes{% endblock %}
+{% block content %}
+<div class="container">
+  <div class="d-flex align-items-center justify-content-between mb-3">
+    <h3>Pacientes</h3>
+    <a href="{% url 'panel:pacientes_crear' %}" class="btn btn-primary">Nuevo</a>
+  </div>
+
+  <form class="row g-2 mb-3">
+    <div class="col-auto">
+      <input class="form-control" type="search" name="q" value="{{ q }}" placeholder="Buscar nombre, teléfono o email">
+    </div>
+    <div class="col-auto">
+      <button class="btn btn-outline-secondary" type="submit">Buscar</button>
+    </div>
+  </form>
+
+  <div class="table-responsive">
+    <table class="table table-striped align-middle">
+      <thead><tr><th>Nombre</th><th>Teléfono</th><th>Email</th><th></th></tr></thead>
+      <tbody>
+      {% for p in items %}
+        <tr>
+          <td><a href="{% url 'panel:pacientes_detalle' p.id %}">{{ p }}</a></td>
+          <td>{{ p.telefono }}</td>
+          <td>{{ p.email }}</td>
+          <td class="text-end">
+            <a href="{% url 'panel:pacientes_editar' p.id %}" class="btn btn-sm btn-outline-secondary">Editar</a>
+            <form method="post" action="{% url 'panel:pacientes_eliminar' p.id %}" class="d-inline">{% csrf_token %}
+              <button class="btn btn-sm btn-outline-danger" onclick="return confirm('¿Eliminar?')">Borrar</button>
+            </form>
+          </td>
+        </tr>
+      {% empty %}
+        <tr><td colspan="4">Sin resultados.</td></tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

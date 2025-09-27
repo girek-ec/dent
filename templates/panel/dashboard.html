@@ -1,0 +1,33 @@
+{% extends 'base.html' %}
+{% block title %}Panel{% endblock %}
+{% block content %}
+<div class="container">
+  <h3 class="mb-4">Panel</h3>
+  <div class="row g-3">
+    <div class="col-sm-4">
+      <div class="card p-3"><b>Profesionales:</b> {{ total_prof }}</div>
+    </div>
+    <div class="col-sm-4">
+      <div class="card p-3"><b>Pacientes:</b> {{ total_pac }}</div>
+    </div>
+  </div>
+  <h5 class="mt-4">Citas de hoy</h5>
+  <div class="table-responsive">
+    <table class="table table-sm">
+      <thead><tr><th>Hora</th><th>Paciente</th><th>Odontólogo</th><th></th></tr></thead>
+      <tbody>
+      {% for c in citas_hoy %}
+        <tr>
+          <td>{{ c.inicio|date:"H:i" }}</td>
+          <td><a href="{% url 'panel:pacientes_detalle' c.paciente_id %}">{{ c.paciente }}</a></td>
+          <td>{{ c.odontologo }}</td>
+          <td><a href="{% url 'panel:citas_editar' c.id %}" class="btn btn-outline-secondary btn-sm">Editar</a></td>
+        </tr>
+      {% empty %}
+        <tr><td colspan="4">Sin citas hoy.</td></tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

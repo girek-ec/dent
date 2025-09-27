@@ -1,0 +1,197 @@
+{# templates/citas/calendario.html #}
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Calendario{% endblock %}
+
+{% block content %}
+
+<!-- ====== HERO / TÍTULO (mantiene estilos Crafto) ====== -->
+<section class="top-space-margin page-title-big-typography cover-background overflow-hidden position-relative p-0 border-radius-10px lg-no-border-radius" style="background-image: url(https://placehold.co/1920x600)">
+  <div class="container">
+    <div class="row small-screen">
+      <div class="col-xl-5 col-lg-6 col-md-7 position-relative page-title-extra-large align-self-center" data-anime='{ "el": "childs", "translateY": [30, 0], "opacity": [0,1], "duration": 600, "delay": 0, "staggervalue": 300, "easing": "easeOutQuad" }'>
+        <h2 class="fw-500 text-dark-gray mb-15px d-block">
+          <span class="w-40px h-2px bg-base-color d-inline-block align-middle me-15px"></span>Perfect time for visit
+        </h2>
+        <h1 class="text-dark-gray fw-800 ls-minus-3px sm-ls-minus-1px d-block mb-0">Timetable</h1>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ====== FILTROS ====== -->
+<section>
+  <div class="container">
+    <form id="filtroForm" method="get" class="row g-3 align-items-end">
+      <div class="col-md-3">
+        <label class="form-label text-dark-gray fw-600">Fecha</label>
+        <input type="date" class="form-control" name="fecha" value="{{ semana_inicio|date:'Y-m-d' }}">
+      </div>
+      <div class="col-md-3">
+        <label class="form-label text-dark-gray fw-600">Especialidad</label>
+        <select name="especialidad" id="selEspecialidad" class="form-select">
+          <option value="">Todas</option>
+          {% for e in especialidades %}
+            <option value="{{ e.id }}" {% if esp_id == e.id %}selected{% endif %}>{{ e.nombre }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="col-md-3">
+        <label class="form-label text-dark-gray fw-600">Doctor</label>
+        <select name="odontologo" id="selOdontologo" class="form-select">
+          <option value="">Todos</option>
+          {% for o in odontologos_all %}
+            <option value="{{ o.id }}" data-esp="{{ o.especialidad_id }}" {% if od_id == o.id %}selected{% endif %}>
+              {{ o.apellidos }}, {{ o.nombres }} — {{ o.especialidad.nombre }}
+            </option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="col-md-1">
+        <button class="btn btn-base-color w-100" type="submit" title="Aplicar filtros">
+          <i class="feather icon-feather-filter"></i>
+        </button>
+      </div>
+      <div class="col-md-2 d-flex gap-2 justify-content-md-end">
+        <a class="btn btn-outline-dark-gray w-100" href="?fecha={{ today|date:'Y-m-d' }}{% if esp_id %}&especialidad={{esp_id}}{% endif %}{% if od_id %}&odontologo={{od_id}}{% endif %}">Hoy</a>
+      </div>
+    </form>
+
+    <!-- Navegación de semanas -->
+    <div class="d-flex align-items-center justify-content-between mt-3">
+      <a class="btn btn-light btn-box-shadow" href="?fecha={{ prev_semana|date:'Y-m-d' }}{% if esp_id %}&especialidad={{esp_id}}{% endif %}{% if od_id %}&odontologo={{od_id}}{% endif %}">
+        <i class="feather icon-feather-arrow-left"></i> Semana anterior
+      </a>
+      <div class="text-dark-gray fw-700 fs-18">
+        Semana del {{ semana_inicio|date:"d/m/Y" }} al {{ semana_fin|date:"d/m/Y" }}
+      </div>
+      <a class="btn btn-light btn-box-shadow" href="?fecha={{ next_semana|date:'Y-m-d' }}{% if esp_id %}&especialidad={{esp_id}}{% endif %}{% if od_id %}&odontologo={{od_id}}{% endif %}">
+        Siguiente semana <i class="feather icon-feather-arrow-right"></i>
+      </a>
+    </div>
+  </div>
+</section>
+
+<!-- ====== GRILLA SEMANAL ====== -->
+<section class="pb-0">
+  <div class="container-fluid">
+    <div class="row justify-content-center">
+      <div class="col-xxl-10 col-xl-11">
+        <style>
+          /* Compactar alto y permitir scroll interno */
+          .time-schedule-scroll { max-height: 560px; overflow: auto; border-radius: 6px; }
+          .time-table-box .inner-box { min-height: 68px; }
+          .badge-estado { font-size: 12px; padding: 4px 8px; border-radius: 999px; }
+          .estado-reservada  { background: #e8f7ee; color:#166534; }
+          .estado-confirmada { background: #e0f7fb; color:#0e7490; }
+          .estado-cancelada  { background: #fee2e2; color:#991b1b; }
+          .estado-no_asiste  { background: #fff1d6; color:#92400e; }
+          .estado-atendida   { background: #e5efff; color:#1d4ed8; }
+          .cita-chip { display:block; margin-bottom:6px; }
+          .time-table.bg-very-light-gray .time-table-box.day .inner-box { font-weight:700; }
+        </style>
+
+        <div class="time-schedule-scroll mt-4">
+          <div class="time-schedule-min-width">
+            <div class="time-schedule alt-font event-style-02">
+              <!-- Cabecera -->
+              <div class="time-table bg-very-light-gray">
+                <div class="time-table-box day border border-color-extra-medium-gray">
+                  <div class="inner-box"><span class="text-dark-gray fw-700">Time</span></div>
+                </div>
+                {% for d in semana %}
+                  <div class="time-table-box day border border-color-extra-medium-gray">
+                    <div class="inner-box">
+                      <span class="text-dark-gray fw-700 d-block text-capitalize">{{ d.nombre }}</span>
+                      <small class="opacity-6">{{ d.fecha_str }}</small>
+                    </div>
+                  </div>
+                {% endfor %}
+              </div>
+
+              <!-- Filas por hora -->
+              {% for row in agenda_rows %}
+                <div class="time-table">
+                  <!-- Columna hora -->
+                  <div class="time-table-box name-box border border-color-extra-medium-gray">
+                    <div class="inner-box">
+                      <div class="text-dark-gray fw-600">{{ row.hora }}</div>
+                    </div>
+                  </div>
+
+                  <!-- 7 columnas de la semana -->
+                  {% for celdas in row.celdas %}
+                    <div class="time-table-box name-box border border-color-extra-medium-gray">
+                      <div class="inner-box">
+                        {% if celdas and celdas|length %}
+                          {% for c in celdas %}
+                            <span class="cita-chip fw-600 text-dark-gray">
+                              {{ c.paciente }} · {{ c.servicio.nombre|default:"Cita" }}
+                            </span>
+                            <span class="badge-estado estado-{{ c.estado }}">{{ c.get_estado_display }}</span><br>
+                            <a href="{% url 'citas:detalle' c.id %}" class="text-decoration-line-bottom text-base-color fw-600 fs-16">Ver detalle</a>
+                            {% if not forloop.last %}<hr class="my-2">{% endif %}
+                          {% endfor %}
+                        {% else %}
+                          <span class="opacity-5">— libre —</span>
+                        {% endif %}
+                      </div>
+                    </div>
+                  {% endfor %}
+                </div>
+              {% endfor %}
+            </div>
+          </div>
+        </div>
+
+        <div class="text-center mt-3">
+          <small class="opacity-7">* Desplázate dentro de la grilla si hay muchas horas.</small>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+{% endblock %}
+
+{% block extra_js %}
+<script>
+  // Población dinámica del combo de doctores al cambiar la especialidad (usa tu API existente)
+  (function(){
+    const selEsp = document.getElementById('selEspecialidad');
+    const selOd  = document.getElementById('selOdontologo');
+    const odIdSel = "{{ od_id|default:'' }}";
+
+    async function cargarOdontologos(espId){
+      // Mantén opción "Todos"
+      const keepFirst = '<option value="">Todos</option>';
+      selOd.innerHTML = keepFirst;
+
+      const url = "{% url 'citas:api_odontologos_por_especialidad' %}" + (espId ? ("?especialidad=" + espId) : "");
+      let data;
+      try {
+        const r = await fetch(url, {headers: {'X-Requested-With': 'XMLHttpRequest'}});
+        data = await r.json();
+      } catch(e) { console.error(e); return; }
+
+      (data.results || []).forEach(function(o){
+        const opt = document.createElement('option');
+        opt.value = o.id;
+        opt.textContent = o.display;
+        if (odIdSel && String(o.id) === String(odIdSel)) opt.selected = true;
+        selOd.appendChild(opt);
+      });
+    }
+
+    // Si hay una especialidad preseleccionada, filtra doctores; si no, deja todos los que vienen renderizados
+    if (selEsp.value) {
+      cargarOdontologos(selEsp.value);
+    }
+
+    selEsp.addEventListener('change', function(){
+      cargarOdontologos(this.value);
+    });
+  })();
+</script>
+{% endblock %}

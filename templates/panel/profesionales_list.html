@@ -1,0 +1,43 @@
+{% extends 'base.html' %}
+{% block title %}Profesionales{% endblock %}
+{% block content %}
+<div class="container">
+  <div class="d-flex align-items-center justify-content-between mb-3">
+    <h3>Profesionales</h3>
+    <a href="{% url 'panel:profesionales_crear' %}" class="btn btn-primary">Nuevo</a>
+  </div>
+
+  <form class="row g-2 mb-3">
+    <div class="col-auto">
+      <input class="form-control" type="search" name="q" value="{{ q }}" placeholder="Buscar nombre o especialidad">
+    </div>
+    <div class="col-auto">
+      <button class="btn btn-outline-secondary" type="submit">Buscar</button>
+    </div>
+  </form>
+
+  <div class="table-responsive">
+    <table class="table table-striped align-middle">
+      <thead><tr><th>Nombre</th><th>Especialidad</th><th>Teléfono</th><th>Email</th><th></th></tr></thead>
+      <tbody>
+      {% for o in items %}
+        <tr>
+          <td>{{ o.apellidos }}, {{ o.nombres }}</td>
+          <td>{{ o.especialidad }}</td>
+          <td>{{ o.telefono }}</td>
+          <td>{{ o.email }}</td>
+          <td class="text-end">
+            <a href="{% url 'panel:profesionales_editar' o.id %}" class="btn btn-sm btn-outline-secondary">Editar</a>
+            <form method="post" action="{% url 'panel:profesionales_eliminar' o.id %}" class="d-inline">{% csrf_token %}
+              <button class="btn btn-sm btn-outline-danger" onclick="return confirm('¿Eliminar?')">Borrar</button>
+            </form>
+          </td>
+        </tr>
+      {% empty %}
+        <tr><td colspan="5">Sin resultados.</td></tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

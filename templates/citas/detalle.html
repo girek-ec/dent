@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+{% block title %}Cita #{{ cita.id }}{% endblock %}
+{% block content %}
+<div class="container py-4">
+  <h1 class="mb-3">Cita #{{ cita.id }}</h1>
+
+  <dl class="row">
+    <dt class="col-sm-3">Paciente</dt><dd class="col-sm-9">{{ cita.paciente }}</dd>
+    <dt class="col-sm-3">Odontólogo</dt><dd class="col-sm-9">{{ cita.odontologo }}</dd>
+    <dt class="col-sm-3">Servicio</dt><dd class="col-sm-9">{{ cita.servicio|default:"(sin servicio)" }}</dd>
+    <dt class="col-sm-3">Inicio</dt><dd class="col-sm-9">{{ cita.inicio|date:"d/m/Y H:i" }}</dd>
+    <dt class="col-sm-3">Fin</dt><dd class="col-sm-9">{{ cita.fin|date:"d/m/Y H:i" }}</dd>
+    <dt class="col-sm-3">Estado</dt><dd class="col-sm-9">{{ cita.get_estado_display }}</dd>
+    <dt class="col-sm-3">Motivo</dt><dd class="col-sm-9">{{ cita.motivo|default:"—" }}</dd>
+  </dl>
+
+  <a class="btn btn-secondary" href="{% url 'citas:editar' cita.id %}">Editar</a>
+  <a class="btn btn-outline-primary" href="{% url 'citas:recordatorio' cita.id %}">Recordatorio WhatsApp</a>
+  <a class="btn btn-light" href="{% url 'citas:calendario' %}">Volver</a>
+</div>
+{% endblock %}

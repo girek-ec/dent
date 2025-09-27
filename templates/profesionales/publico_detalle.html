@@ -1,0 +1,43 @@
+{% extends "profesionales/base.html" %}
+{% load static %}
+
+{% block title %}{{ o.nombres }} {{ o.apellidos }} — Odontólogo{% endblock %}
+
+{% block content %}
+<section class="top-space-margin page-title-big-typography cover-background overflow-hidden position-relative p-0 border-radius-10px lg-no-border-radius" style="background-image: url(https://placehold.co/1920x600)">
+  <div class="container">
+    <div class="row small-screen">
+      <div class="col-xl-5 col-lg-6 col-md-7 position-relative page-title-extra-large align-self-center">
+        <h2 class="fw-500 text-dark-gray mb-15px d-block">
+          <span class="w-40px h-2px bg-base-color d-inline-block align-middle me-15px"></span>
+          Ficha del especialista
+        </h2>
+        <h1 class="text-dark-gray fw-800 ls-minus-3px sm-ls-minus-1px d-block mb-0">{{ o.nombres }} {{ o.apellidos }}</h1>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section>
+  <div class="container">
+    <div class="row align-items-center justify-content-center">
+      <div class="col-lg-5 col-md-10 md-mb-50px text-center position-relative">
+        <img src="{% if o.foto %}{{ o.foto.url }}{% else %}https://placehold.co/750x940{% endif %}" alt="{{ o }}" class="border-radius-6px w-100 object-fit-cover">
+      </div>
+      <div class="col-xl-5 col-lg-6 offset-lg-1 text-center text-lg-start">
+        <h3 class="fw-800 text-dark-gray ls-minus-2px mb-5px">{{ o.nombres }} {{ o.apellidos }}</h3>
+        <span class="alt-font fs-18 mb-20px d-block text-dark-gray fw-500">Especialista en {{ o.especialidad.nombre }}</span>
+        <ul class="p-0 m-0 list-style-01 mb-25px fs-18">
+          {% if o.telefono %}
+          <li class="border-color-extra-medium-gray pt-15px pb-15px"><span class="text-dark-gray fw-700">Teléfono:</span> <a href="tel:{{ o.telefono }}">{{ o.telefono }}</a></li>
+          {% endif %}
+          {% if o.email %}
+          <li class="pt-15px pb-15px"><span class="text-dark-gray fw-700">Email:</span> <a href="mailto:{{ o.email }}" class="text-base-color text-decoration-line-bottom">{{ o.email }}</a></li>
+          {% endif %}
+        </ul>
+        <a href="{% url 'citas:nueva' %}?odontologo={{ o.id }}" class="btn btn-base-color btn-round-edge"><i class="feather icon-feather-calendar"></i> Reservar cita</a>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}

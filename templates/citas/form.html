@@ -1,0 +1,351 @@
+{% extends "base.html" %}
+{% load static %}
+{% block title %}Nueva cita{% endblock %}
+
+{% block content %}
+<div class="container">
+  <h1 class="display-5 mb-4">Nueva cita</h1>
+
+  <form method="post" novalidate>
+    {% csrf_token %}
+    <div class="row g-4">
+
+      <div class="col-lg-6">
+        <label class="form-label">Paciente:</label>
+        {{ form.paciente }}
+      </div>
+
+      <div class="col-lg-6">
+        <label class="form-label">Especialidad:</label>
+        {{ form.especialidad }}
+      </div>
+
+      <div class="col-lg-6">
+        <label class="form-label">Odontólogo:</label>
+        {{ form.odontologo }}
+      </div>
+
+      <div class="col-lg-6">
+        <label class="form-label">Servicio:</label>
+        {{ form.servicio }}
+      </div>
+
+      <div class="col-lg-6">
+        <label class="form-label d-flex align-items-center justify-content-between">
+          <span>Inicio:</span>
+          <a class="small text-primary" href="#" id="btnOpenCal">Ver calendario</a>
+        </label>
+        {{ form.inicio }}
+      </div>
+
+      <div class="col-lg-6">
+        <label class="form-label">Fin:</label>
+        {{ form.fin }}
+      </div>
+
+      <div class="col-lg-6">
+        <label class="form-label">Estado:</label>
+        {{ form.estado }}
+      </div>
+
+      <div class="col-12">
+        <label class="form-label">Motivo:</label>
+        {{ form.motivo }}
+      </div>
+
+      <div class="col-12">
+        <button type="submit" class="btn btn-primary">Guardar</button>
+        <a href="{% url 'citas:calendario' %}" class="btn btn-secondary">Volver</a>
+      </div>
+    </div>
+  </form>
+</div>
+
+<!-- ===== Modal selector horario ===== -->
+<div class="modal fade" id="modalSelector" tabindex="-1" aria-hidden="true">
+  <div class="modal-dialog modal-xl modal-dialog-centered modal-fullscreen-sm-down">
+    <div class="modal-content">
+      <div class="modal-header border-0 pb-0">
+        <h5 class="modal-title">Seleccionar horario</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button>
+      </div>
+
+      <div class="modal-body pt-0">
+        <div class="row g-3">
+          <div class="col-lg-8">
+            <div class="card shadow-sm">
+              <div class="card-body p-2">
+                <div id="calSelector"></div>
+              </div>
+            </div>
+          </div>
+
+          <div class="col-lg-4">
+            <div class="card shadow-sm">
+              <div class="card-body">
+                <div class="mb-3">
+                  <label class="form-label">Odontólogo (para filtrar):</label>
+                  <select id="fltOd" class="form-select">
+                    <option value="">— Todos —</option>
+                    {% for o in odontologos_all %}
+                      <option value="{{ o.id }}">{{ o }}</option>
+                    {% endfor %}
+                  </select>
+                </div>
+
+                <div class="mb-3">
+                  <label class="form-label d-block">Leyenda</label>
+                  <ul class="list-unstyled small">
+                    <li class="d-flex align-items-center mb-1"><span class="legend bkg-reservada me-2"></span>Reservada</li>
+                    <li class="d-flex align-items-center mb-1"><span class="legend bkg-confirmada me-2"></span>Confirmada</li>
+                    <li class="d-flex align-items-center mb-1"><span class="legend bkg-cancelada me-2"></span>Cancelada</li>
+                    <li class="d-flex align-items-center mb-1"><span class="legend bkg-noasiste me-2"></span>No asiste</li>
+                    <li class="d-flex align-items-center"><span class="legend bkg-atendida me-2"></span>Atendida</li>
+                  </ul>
+                </div>
+
+                <div class="mb-3">
+                  <label class="form-label">Selección actual</label>
+                  <div class="form-control bg-light" id="selBox" style="height:64px; overflow:auto">
+                    <div>Inicio: —</div>
+                    <div>Fin: —</div>
+                  </div>
+                </div>
+
+                <div class="mb-3">
+                  <label class="form-label">Estado a registrar:</label>
+                  <select id="selEstado" class="form-select">
+                    {% for val, txt in form.fields.estado.choices %}
+                      <option value="{{ val }}">{{ txt }}</option>
+                    {% endfor %}
+                  </select>
+                </div>
+
+                <div class="mb-3">
+                  <label class="form-label">Duración rápida (minutos):</label>
+                  <input id="quickMin" type="number" class="form-control" value="30" min="5" step="5">
+                </div>
+
+                <div class="d-grid gap-2">
+                  <button id="btnUse" class="btn btn-success">Usar este horario</button>
+                  <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cerrar</button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div> <!-- row -->
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- FullCalendar -->
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/fullcalendar@6.1.15/main.min.css">
+<script src="https://cdn.jsdelivr.net/npm/fullcalendar@6.1.15/index.global.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/fullcalendar@6.1.15/locales-all.global.min.js"></script>
+
+<style>
+  :root{
+    --c-green: #22c55e; --c-green-dark:#16a34a; --c-blue:#3b82f6;
+    --c-orange:#f59e0b; --c-red:#ef4444; --c-gray:#64748b;
+  }
+  /* FullCalendar tamaño responsivo en modal */
+  #calSelector .fc { min-height: 420px; height: calc(100vh - 260px); }
+  @media (min-width: 992px){ #calSelector .fc { height: 68vh; min-height: 540px; } }
+
+  .legend{ width:14px; height:14px; border-radius:3px; display:inline-block; }
+  .bkg-reservada{ background: var(--c-green); }
+  .bkg-confirmada{ background: var(--c-green-dark); }
+  .bkg-cancelada{ background: var(--c-red); }
+  .bkg-noasiste{ background: var(--c-orange); }
+  .bkg-atendida{ background: var(--c-blue); }
+
+  .fc .fc-highlight{ background: rgba(34,197,94,.15); }
+  .fc .fc-button-primary{ background:#e8f5ee; border:1px solid #bfe3cd; color:#0f5132; }
+  .fc .fc-button-primary:hover{ background:#dff1e8; color:#0b3d25; }
+  .fc-toolbar-title{ font-weight:700; }
+</style>
+
+<script>
+/* =============================
+   1) Cascada especialidad → odontólogo → servicio
+   ============================= */
+(function () {
+  const sEsp = document.getElementById('id_especialidad');
+  const sOd  = document.getElementById('id_odontologo');
+  const sSrv = document.getElementById('id_servicio');
+  const fIni = document.getElementById('id_inicio');
+  const fFin = document.getElementById('id_fin');
+
+  function option(text, value, extra={}) {
+    const o = document.createElement('option');
+    o.textContent = text; o.value = value ?? '';
+    Object.entries(extra).forEach(([k,v]) => o.dataset[k]=v);
+    return o;
+  }
+  function cleanSelect(sel, placeholder='-----') {
+    sel.innerHTML=''; sel.appendChild(option(placeholder, ''));
+  }
+  async function loadOdontologos(espId, preselect=null) {
+    cleanSelect(sOd); cleanSelect(sSrv);
+    if (!espId) return;
+    const url = "{% url 'citas:api_odontologos_por_especialidad' %}?especialidad="+encodeURIComponent(espId);
+    const res = await fetch(url); const data = await res.json();
+    (data.results||[]).forEach(o => sOd.appendChild(option(o.display, o.id)));
+    if (preselect) sOd.value = preselect;
+  }
+  async function loadServicios({espId=null, odId=null, preselect=null} = {}) {
+    cleanSelect(sSrv);
+    const params=new URLSearchParams();
+    if (odId) params.set('odontologo', odId);
+    if (espId) params.set('especialidad', espId);
+    if (!odId && !espId) return;
+    const res = await fetch("{% url 'citas:api_servicios' %}?"+params.toString());
+    const data = await res.json();
+    (data.results||[]).forEach(s => sSrv.appendChild(option(s.nombre, s.id, {duracion:s.duracion||0})));
+    if (preselect) sSrv.value = preselect;
+  }
+  const pad = n=>String(n).padStart(2,'0');
+  const toLocal = d => d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())+'T'+pad(d.getHours())+':'+pad(d.getMinutes());
+  function recalcFin(){
+    const opt = sSrv.selectedOptions[0];
+    if(!opt||!opt.dataset.duracion||!fIni.value) return;
+    const mins = parseInt(opt.dataset.duracion,10)||0; if(!mins) return;
+    const start = new Date(fIni.value.replace(' ','T')); if(isNaN(start)) return;
+    const end = new Date(start.getTime()+mins*60000);
+    fFin.value = toLocal(end);
+  }
+
+  sEsp.addEventListener('change', async e=>{
+    const espId = e.target.value;
+    await loadOdontologos(espId, null);
+    await loadServicios({espId});
+  });
+  sOd.addEventListener('change', async e=>{
+    const odId = e.target.value;
+    if(odId) await loadServicios({odId});
+    else if(sEsp.value) await loadServicios({espId:sEsp.value});
+  });
+  sSrv.addEventListener('change', recalcFin);
+  fIni.addEventListener('change', recalcFin);
+
+  document.addEventListener('DOMContentLoaded', async ()=>{
+    const esp = sEsp.value, od = sOd.value, srv = sSrv.value;
+    if (esp){
+      await loadOdontologos(esp, od||null);
+      await loadServicios({ odId: od||null, espId: od?null:esp, preselect: srv||null });
+    }
+    recalcFin();
+  });
+})();
+
+
+/* =============================
+   2) Modal con FullCalendar
+   ============================= */
+(function () {
+  const btnOpen = document.getElementById('btnOpenCal');
+  const modalEl = document.getElementById('modalSelector');
+  const calEl   = document.getElementById('calSelector');
+
+  const fInicio = document.getElementById('id_inicio');
+  const fFin    = document.getElementById('id_fin');
+  const fEstado = document.getElementById('id_estado');
+  const fOdForm = document.getElementById('id_odontologo');
+  const fSrv    = document.getElementById('id_servicio');
+
+  const fltOd   = document.getElementById('fltOd');
+  const selBox  = document.getElementById('selBox');
+  const selEstado = document.getElementById('selEstado');
+  const quickMin  = document.getElementById('quickMin');
+  const btnUse    = document.getElementById('btnUse');
+
+  let calendar=null; let modal=null;
+  let selectedRange={start:null,end:null};
+
+  const pad=n=>String(n).padStart(2,'0');
+  const toInputLocal=dt=>dt.getFullYear()+'-'+pad(dt.getMonth()+1)+'-'+pad(dt.getDate())+'T'+pad(dt.getHours())+':'+pad(dt.getMinutes());
+  const fromInputLocal=v=>new Date(v.replace(' ','T'));
+  const fmtUI=dt=>dt.toLocaleString();
+  function setSelBox(){
+    selBox.innerHTML=`<div>Inicio: ${selectedRange.start?fmtUI(selectedRange.start):'—'}</div><div>Fin: ${selectedRange.end?fmtUI(selectedRange.end):'—'}</div>`;
+  }
+  function serviceMinutes(){
+    const opt=fSrv?.selectedOptions?.[0];
+    const m=opt?.dataset?.duracion?parseInt(opt.dataset.duracion,10):0;
+    return isNaN(m)?0:m;
+  }
+  function quickMinutes(){
+    const s=serviceMinutes();
+    const q=parseInt(quickMin.value||'0',10)||0;
+    return s>0?s:(q>0?q:30);
+  }
+
+  function ensureCalendar(){
+    if(calendar) return;
+    calendar = new FullCalendar.Calendar(calEl,{
+      locale:'es', timeZone:'local', initialView:'timeGridWeek',
+      headerToolbar:{left:'prev,next today', center:'title', right:'dayGridMonth,timeGridWeek,timeGridDay'},
+      slotMinTime:'08:00:00', slotMaxTime:'19:00:00', slotDuration:'00:30:00',
+      nowIndicator:true, expandRows:true, selectable:true, selectMirror:true,
+      businessHours:{daysOfWeek:[1,2,3,4,5,6], startTime:'08:00', endTime:'18:00'},
+
+      events:{
+        url:"{% url 'citas:api_citas' %}",
+        extraParams:()=>({ odontologo: fltOd.value||'' })
+      },
+
+      select(info){ selectedRange={start:info.start, end:info.end}; setSelBox(); },
+      dateClick(info){
+        const mins=quickMinutes();
+        const start=info.date; const end=new Date(start.getTime()+mins*60000);
+        selectedRange={start, end}; setSelBox();
+      },
+      eventClick(info){
+        const x=info.event.extendedProps;
+        alert(`${x.paciente}\n${x.odontologo}\n${x.servicio||''}\n${x.inicio} - ${x.fin}\n${x.estado}`);
+      }
+    });
+
+    const v=fInicio.value?.trim();
+    if(v){ const d=fromInputLocal(v); if(!isNaN(d)) calendar.gotoDate(d); }
+    calendar.render();
+  }
+
+  btnOpen?.addEventListener('click', (e)=>{
+    e.preventDefault();
+    if (!window.bootstrap){ alert('Falta Bootstrap JS en base.html'); return; }
+    modal = modal || new bootstrap.Modal(modalEl);
+
+    ensureCalendar();
+    fltOd.value = fOdForm.value || '';
+    calendar.refetchEvents();
+
+    const a=fInicio.value?.trim(), b=fFin.value?.trim();
+    if (a && b){
+      const da=fromInputLocal(a), db=fromInputLocal(b);
+      if(!isNaN(da)&&!isNaN(db)){ selectedRange={start:da,end:db}; calendar.select(da,db); }
+      else { selectedRange={start:null,end:null}; calendar.unselect(); }
+    } else { selectedRange={start:null,end:null}; calendar.unselect(); }
+    setSelBox();
+
+    selEstado.value = fEstado.value;
+    const d=serviceMinutes(); if(d>0) quickMin.value=d;
+
+    modal.show();
+  });
+
+  fltOd.addEventListener('change', ()=> calendar?.refetchEvents());
+  btnUse.addEventListener('click', ()=>{
+    if(!selectedRange.start){
+      const mins=quickMinutes(); const start=new Date(); const end=new Date(start.getTime()+mins*60000);
+      selectedRange={start,end};
+    }
+    fInicio.value = toInputLocal(selectedRange.start);
+    fFin.value    = toInputLocal(selectedRange.end);
+    fEstado.value = selEstado.value;
+    modal?.hide();
+  });
+})();
+</script>
+{% endblock %}

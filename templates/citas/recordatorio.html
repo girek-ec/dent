@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% block title %}Recordatorio WhatsApp{% endblock %}
+{% block content %}
+<div class="container py-4">
+  <h1 class="mb-3">Recordatorio para {{ cita.paciente }}</h1>
+  <p><strong>Mensaje sugerido:</strong></p>
+  <pre class="p-3 bg-light border rounded">{{ texto }}</pre>
+
+  {% if wa_link %}
+    <a class="btn btn-success" href="{{ wa_link }}" target="_blank">Abrir WhatsApp Web</a>
+  {% else %}
+    <div class="alert alert-warning">El paciente no tiene número de teléfono cargado.</div>
+  {% endif %}
+  <a class="btn btn-light ms-2" href="{% url 'citas:detalle' cita.id %}">Volver</a>
+</div>
+{% endblock %}

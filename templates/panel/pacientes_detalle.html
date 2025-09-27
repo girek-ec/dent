@@ -1,0 +1,42 @@
+{% extends 'base.html' %}
+{% block title %}{{ paciente }}{% endblock %}
+{% block content %}
+<div class="container">
+  <div class="d-flex align-items-center justify-content-between mb-3">
+    <h3>{{ paciente }}</h3>
+    <div>
+      <a class="btn btn-outline-secondary" href="{% url 'panel:pacientes_editar' paciente.id %}">Editar datos</a>
+      <a class="btn btn-primary" href="{% url 'panel:citas_crear' %}?paciente={{ paciente.id }}">Nueva cita</a>
+    </div>
+  </div>
+
+  <div class="card p-3 mb-4">
+    <h5 class="mb-2">Datos de contacto</h5>
+    <div>Tel: {{ paciente.telefono|default:"—" }}</div>
+    <div>Email: {{ paciente.email|default:"—" }}</div>
+  </div>
+
+  <h5>Historial de citas</h5>
+  <div class="table-responsive">
+    <table class="table table-sm align-middle">
+      <thead><tr><th>Fecha</th><th>Odontólogo</th><th>Servicio</th><th>Estado</th><th></th></tr></thead>
+      <tbody>
+      {% for c in citas %}
+        <tr>
+          <td>{{ c.inicio|date:"d/m/Y H:i" }}</td>
+          <td>{{ c.odontologo }}</td>
+          <td>{{ c.servicio|default_if_none:"" }}</td>
+          <td>{{ c.get_estado_display }}</td>
+          <td class="text-end">
+            <a href="{% url 'panel:citas_editar' c.id %}" class="btn btn-sm btn-outline-secondary">Editar</a>
+            <a href="{% url 'citas:detalle' c.id %}" class="btn btn-sm btn-link" target="_blank">Ver</a>
+          </td>
+        </tr>
+      {% empty %}
+        <tr><td colspan="5">Sin citas registradas.</td></tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}
